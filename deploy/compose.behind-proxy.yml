@@ -1,0 +1,20 @@
+# Usar cuando tu VPS ya tiene un proxy inverso (Caddy / Nginx) ocupando los puertos 80 y 443.
+# Copia este archivo junto a docker-compose.yml como `docker-compose.override.yml`.
+# En .env define:
+#   DOMAIN=:80
+#   PROXY_NETWORK=<nombre de la red Docker de tu proxy>
+# Luego en el Caddyfile de tu proxy existente agrega:
+#   tu-subdominio.tudominio.com {
+#       reverse_proxy mymoney-landing:80
+#   }
+services:
+  landing:
+    ports: !reset []
+    networks:
+      proxy:
+        aliases: [mymoney-landing]
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:?set PROXY_NETWORK}
+    external: true

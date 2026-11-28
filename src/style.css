@@ -1,0 +1,325 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #06110e;
+    color: #ffffff;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* ==========================================================================
+   1. Scroll Progress Indicator (Modern Web Guidance: scroll-progress-indicator)
+   ========================================================================== */
+#scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0b5d4b 0%, #34d399 55%, #f2b33d 100%);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    #scroll-progress {
+      animation: grow-progress auto linear;
+      animation-timeline: scroll();
+    }
+  }
+}
+
+/* ==========================================================================
+   2. Scroll Entry/Exit Effects for App Gallery Strip
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes gallery-card-in {
+      from {
+        opacity: 0.55;
+        scale: 0.92;
+      }
+      to {
+        opacity: 1;
+        scale: 1;
+      }
+    }
+
+    @keyframes gallery-card-out {
+      from {
+        opacity: 1;
+        scale: 1;
+      }
+      to {
+        opacity: 0.65;
+        scale: 0.94;
+      }
+    }
+
+    .gallery-strip > * {
+      animation:
+        gallery-card-in auto linear backwards,
+        gallery-card-out auto linear forwards;
+      animation-timeline: view(inline);
+      animation-range: entry 0% entry 40%, exit 60% exit 100%;
+    }
+  }
+}
+
+/* ==========================================================================
+   3. Ambient Motion (Opt-in only via prefers-reduced-motion: no-preference)
+   ========================================================================== */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: ticker-scroll 34s linear infinite;
+  }
+  .marquee-track[data-paused='true'] {
+    animation-play-state: paused;
+  }
+  .marquee-wrap:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes float-slow {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -8px, 0);
+    }
+  }
+  .animate-float-slow {
+    animation: float-slow 5.5s ease-in-out infinite;
+  }
+  .animate-float-delayed {
+    animation: float-slow 6.5s ease-in-out 1.4s infinite;
+  }
+
+  @keyframes pulse-soft {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.45;
+      transform: scale(0.85);
+    }
+  }
+  .animate-pulse-soft {
+    animation: pulse-soft 2.2s ease-in-out infinite;
+  }
+}
+
+/* ==========================================================================
+   4. Accessible Accordion (<details> / <summary> + ::details-content)
+   ========================================================================== */
+.faq-accordion details {
+  border-radius: 1rem;
+  border: 1px solid #dae1de;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.faq-accordion details[open] {
+  border-color: rgba(11, 93, 75, 0.45);
+  box-shadow: 0 12px 30px -16px rgba(11, 93, 75, 0.22);
+}
+
+.faq-accordion summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.15rem 1.25rem;
+  cursor: pointer;
+  font-weight: 700;
+  color: #0f1c18;
+  user-select: none;
+}
+
+.faq-accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-accordion summary::before {
+  content: '';
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  flex-shrink: 0;
+  background-color: #0b5d4b;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+  rotate: -90deg;
+}
+
+.faq-accordion details[open] > summary::before {
+  rotate: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-accordion summary::before {
+    transition: rotate 0.22s ease;
+  }
+}
+
+.faq-accordion details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.faq-accordion details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-accordion details::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.28s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}
+
+/* ==========================================================================
+   5. Native <dialog> Top-Layer Animations & Scroll Containment
+   ========================================================================== */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(3, 10, 8, 0);
+  backdrop-filter: blur(0px);
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.mm-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: calc(100vw - 1.5rem);
+  max-height: calc(100dvh - 2rem);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.mm-dialog {
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+:is(dialog.mm-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(dialog.mm-dialog[open]):where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@starting-style {
+  :is(dialog.mm-dialog[open]):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    :is(dialog.mm-dialog[open]):where(:not([data-closing])) {
+      transform: translateY(12px) scale(0.96);
+    }
+  }
+}
+
+:is(dialog.mm-dialog[open]):where(:not([data-closing]))::backdrop {
+  background-color: rgba(3, 10, 8, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+@starting-style {
+  :is(dialog.mm-dialog[open]):where(:not([data-closing]))::backdrop {
+    background-color: rgba(3, 10, 8, 0);
+    backdrop-filter: blur(0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.mm-dialog,
+  dialog.mm-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Custom utility textures */
+.bg-grid-emerald {
+  background-image:
+    linear-gradient(to right, rgba(52, 211, 153, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
